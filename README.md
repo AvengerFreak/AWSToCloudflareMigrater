@@ -35,7 +35,7 @@ By combining **Workers AI (`@cf/meta/llama-3.3-70b-instruct`)**, **Cloudflare Wo
 ### 1. Clone & Install Dependencies
 
 ```bash
-cd C:\Users\starw\OneDrive\Desktop\Workspace\CloudfareAssesment
+cd C:\Users\starw\OneDrive\Desktop\Workspace\CloudflareAssesment
 npm install
 ```
 
@@ -238,7 +238,7 @@ To prevent and remediate model overfitting in production, **Cloudflare Relocate 
 
 ### 5. Continuous Automated Red-Teaming & Regression Test Suites
 - **Problem**: Overfitting edge cases re-emerge silently after system prompt adjustments.
-- **Remediation**: Maintain automated Vitest suites ([`src/__tests__/qualityAndSafety.test.ts`](file:///C:/Users/starw/OneDrive/Desktop/Workspace/CloudfareAssesment/src/__tests__/qualityAndSafety.test.ts)) that execute adversarial prompts, malformed code payloads, and multi-service combinations on every build pipeline.
+- **Remediation**: Maintain automated Vitest suites ([`src/__tests__/qualityAndSafety.test.ts`](file:///C:/Users/starw/OneDrive/Desktop/Workspace/CloudflareAssesment/src/__tests__/qualityAndSafety.test.ts)) that execute adversarial prompts, malformed code payloads, and multi-service combinations on every build pipeline.
 
 ---
 
@@ -322,7 +322,7 @@ This section proves every architectural decision made for this Cloudflare assess
 ## 🛠️ Folder Structure
 
 ```
-CloudfareAssesment/
+CloudflareAssesment/
 ├── package.json                   # Project dependencies (React, Vite, Hono, Wrangler, Vitest)
 ├── wrangler.json                  # Cloudflare Workers bindings (AI, Workflows, DO, KV, R2)
 ├── vite.config.ts                 # Vite bundler & API proxy configuration
