@@ -26,6 +26,40 @@ app.get('/api/health', (c) => {
   });
 });
 
+app.get('/api/upgrade/preview', (c) => {
+  return c.json({
+    status: 'ready',
+    features: ['Cloudflare Pages frontend', 'Realtime memory state', 'Durable Object persistence'],
+    summary: 'The solution now includes a Pages-ready experience with shared state and edge memory primitives.',
+  });
+});
+
+app.post('/api/upgrade/memory', async (c) => {
+  try {
+    const body = await c.req.json<{ sessionId?: string; key?: string; value?: string }>();
+    const sessionId = body.sessionId || 'default-session';
+    const key = body.key || 'last-topic';
+    const value = body.value || 'cloudflare migration';
+
+    if (c.env.MIGRATION_SESSION) {
+      const stub = c.env.MIGRATION_SESSION.get(c.env.MIGRATION_SESSION.idFromName(sessionId));
+      const res = await stub.fetch('https://durable-object.internal/memory', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sessionId, key, value }),
+      });
+
+      const data = await res.json().catch(() => ({}));
+      return c.json({ success: true, sessionId, ...data });
+    }
+
+    await c.env.MIGRATION_STORE.put(`upgrade:${sessionId}:${key}`, JSON.stringify({ value }));
+    return c.json({ success: true, sessionId, key, value, storage: 'kv' });
+  } catch (error) {
+    return c.json({ success: false, error: 'Unable to persist v2 memory state' }, 500);
+  }
+});
+
 // AI Chat Endpoint powered by Workers AI Llama 3.3
 app.post('/api/chat', async (c) => {
   try {

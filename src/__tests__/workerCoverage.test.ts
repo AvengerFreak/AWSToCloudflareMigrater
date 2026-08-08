@@ -28,6 +28,34 @@ describe('Worker API and workflow coverage', () => {
     expect(options.headers.get('access-control-allow-origin')).toBe('*');
   });
 
+  it('exposes upgrade preview metadata and persists realtime memory state', async () => {
+    const preview = await app.fetch(makeJsonRequest('/api/upgrade/preview'));
+    expect(preview.status).toBe(200);
+    await expect(preview.json()).resolves.toMatchObject({ status: 'ready' });
+
+    const stateResponse = await app.fetch(
+      makeJsonRequest('/api/upgrade/memory', {
+        method: 'POST',
+        body: JSON.stringify({ sessionId: 'session-42', key: 'last-topic', value: 'r2 migration' }),
+      }),
+      {
+        MIGRATION_STORE: { put: vi.fn().mockResolvedValue(undefined), get: vi.fn().mockResolvedValue(null) },
+        MIGRATION_SESSION: {
+          idFromName: vi.fn(() => ({ toString: () => 'session-42' })),
+          get: vi.fn(() => ({
+            fetch: vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: true, sessionId: 'session-42', key: 'last-topic', value: 'r2 migration' }), {
+              status: 200,
+              headers: { 'content-type': 'application/json' },
+            })),
+          })),
+        },
+      } as any,
+    );
+
+    expect(stateResponse.status).toBe(200);
+    await expect(stateResponse.json()).resolves.toMatchObject({ success: true, sessionId: 'session-42' });
+  });
+
   it('uses the AI runtime for chat prompts and guards jailbreak attempts', async () => {
     const ai = { run: vi.fn().mockResolvedValue({ response: 'Hello from AI' }) };
     const aiResponse = await app.fetch(

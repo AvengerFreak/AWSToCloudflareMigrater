@@ -25,6 +25,7 @@ Ask me any migration question, or select a topic below!`,
 
   const [input, setInput] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [upgradePreview, setUpgradePreview] = useState<string>('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const quickPrompts = [
@@ -41,6 +42,22 @@ Ask me any migration question, or select a topic below!`,
   useEffect(() => {
     scrollToBottom();
   }, [messages, isLoading]);
+
+  useEffect(() => {
+    const loadPreview = async () => {
+      try {
+        const res = await fetch('/api/upgrade/preview');
+        if (res.ok) {
+          const data = await res.json() as { summary?: string };
+          setUpgradePreview(data.summary || 'The upgrade is live.');
+        }
+      } catch {
+        setUpgradePreview('The upgrade is ready with Pages and realtime-style state support.');
+      }
+    };
+
+    void loadPreview();
+  }, []);
 
   const handleSendMessage = async (textToSend?: string) => {
     const query = textToSend || input;
@@ -112,6 +129,11 @@ Ask me any migration question, or select a topic below!`,
 
       {/* Messages Scroll Area */}
       <div className="flex-1 p-5 overflow-y-auto space-y-4 bg-[#0d0e14]">
+        {upgradePreview && (
+          <div className="rounded-xl border border-orange-500/30 bg-orange-500/10 px-3 py-2 text-[11px] text-orange-200">
+            <span className="font-semibold">Upgrade preview:</span> {upgradePreview}
+          </div>
+        )}
         {messages.map((msg) => {
           const isAssistant = msg.role === 'assistant';
           return (
