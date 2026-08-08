@@ -1,0 +1,51 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cloudflare-relocate-ai",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-08-01",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "ai": {
+    "binding": "AI"
+  },
+  "workflows": [
+    {
+      "name": "AWS_MIGRATION_WORKFLOW",
+      "binding": "MIGRATION_WORKFLOW",
+      "class_name": "MigrationWorkflow"
+    }
+  ],
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "MIGRATION_SESSION",
+        "class_name": "MigrationSessionDO"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_classes": [
+        "MigrationSessionDO"
+      ]
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "MIGRATION_STORE",
+      "id": "relocate_ai_migration_store"
+    }
+  ],
+  "r2_buckets": [
+    {
+      "binding": "CODE_ASSETS",
+      "bucket_name": "relocate-ai-code-assets"
+    }
+  ],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS"
+  }
+}
